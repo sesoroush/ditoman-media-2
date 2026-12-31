@@ -48,6 +48,12 @@ jobs:
       - id: deployment
         if: steps.copy.outputs.publish == 'yes'
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # On 31 Dec 2026 GitHub did not find the files it had just stored: one more try after a pause.
+      - if: steps.copy.outputs.publish == 'yes' && steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - if: steps.copy.outputs.publish == 'yes' && steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
       # GitHub switches scheduled workflows off after 60 days without a commit, so a note is committed once a week.
       - name: Weekly note
         run: |
